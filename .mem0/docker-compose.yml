@@ -1,0 +1,12 @@
+# Qdrant local para la memoria semántica. Solo escucha en este ordenador.
+#   docker compose -f .mem0/docker-compose.yml up -d
+#   docker compose -f .mem0/docker-compose.yml down
+
+services:
+  mem0-qdrant:
+    image: qdrant/qdrant:v1.15.5
+    ports:
+      - "127.0.0.1:6334:6333"
+    volumes:
+      - ../data/mem0-qdrant:/qdrant/storage
+    restart: unless-stopped

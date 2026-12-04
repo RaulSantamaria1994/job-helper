@@ -1,0 +1,102 @@
+[project]
+name = "job-helper"
+version = "0.1.0"
+description = "Ayuda personal local para filtrar ofertas de empleo de LinkedIn."
+readme = "README.md"
+authors = [
+    { name = "Raúl" }
+]
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "jupyter==1.1.1",
+    "mem0ai==2.2.1",
+    "playwright>=1.50.0",
+    "pydantic>=2.10.0",
+    "pyyaml>=6.0.2",
+    "qdrant-client>=1.12.0",
+]
+
+[tool.ruff]
+target-version = "py313"
+src = ["src", "tests"]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/job_helper"]
+
+[dependency-groups]
+dev = [
+    "import-linter>=2.1",
+    "pytest>=8.3",
+    "ruff>=0.11",
+]
+
+[tool.importlinter]
+root_package = "job_helper"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Capas de job_helper"
+type = "layers"
+layers = [
+    "job_helper.infrastructure",
+    "job_helper.application",
+    "job_helper.domain",
+    "job_helper.shared",
+]
+
+[[tool.importlinter.contracts]]
+name = "Independencia de adaptadores de infraestructura"
+type = "independence"
+modules = [
+    "job_helper.infrastructure.browser",
+    "job_helper.infrastructure.ai",
+    "job_helper.infrastructure.storage",
+]
+
+[[tool.importlinter.contracts]]
+name = "Sin Playwright fuera de browser"
+type = "forbidden"
+source_modules = [
+    "job_helper.domain",
+    "job_helper.application",
+    "job_helper.infrastructure.ai",
+    "job_helper.infrastructure.storage",
+    "job_helper.shared",
+]
+forbidden_modules = ["playwright"]
+
+[[tool.importlinter.contracts]]
+name = "Sin PyYAML fuera de storage"
+type = "forbidden"
+source_modules = [
+    "job_helper.domain",
+    "job_helper.application",
+    "job_helper.infrastructure.browser",
+    "job_helper.infrastructure.ai",
+    "job_helper.shared",
+]
+forbidden_modules = ["yaml"]
+
+[[tool.importlinter.contracts]]
+name = "Sin Mem0 ni OpenAI fuera de ai"
+type = "forbidden"
+source_modules = [
+    "job_helper.domain",
+    "job_helper.application",
+    "job_helper.infrastructure.browser",
+    "job_helper.infrastructure.storage",
+    "job_helper.shared",
+]
+forbidden_modules = ["mem0", "openai"]
