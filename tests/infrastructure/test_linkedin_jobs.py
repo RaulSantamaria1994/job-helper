@@ -1,7 +1,9 @@
+import re
 from pathlib import Path
 
 from job_helper.application.run_brake import build_run_brake
 from job_helper.domain.company_peek import CompanyPeek
+from job_helper.domain.human_pacer import MAX_READING_SECONDS
 from job_helper.domain.volume_budget import volume_budget
 from job_helper.infrastructure.browser.linkedin_jobs import LinkedInJobSearch
 from tests.application.test_run_brake import MemoryBlocker, MemoryLog
@@ -34,6 +36,15 @@ class FakeLocator:
 
     def fill(self, value: str) -> None:
         self._page.filled.append(value)
+
+    def inner_text(self) -> str:
+        text = re.sub(
+            r"<(script|style)[^>]*>.*?</\1>",
+            " ",
+            self._page._html,
+            flags=re.IGNORECASE | re.DOTALL,
+        )
+        return " ".join(re.sub(r"<[^>]+>", " ", text).split())
 
 
 class FakePage:
@@ -82,6 +93,18 @@ class FakePage:
     def evaluate(self, script: str):
         del script
         return None
+
+
+def test_reading_delay_uses_visible_text_not_html() -> None:
+    html = f"<html><body><script>{'x' * 5000}</script><p>Hola</p></body></html>"
+    page = FakePage({"jobs/search": html})
+    sleeps: list[float] = []
+    search = LinkedInJobSearch(page, sleeper=sleeps.append, scroll_steps=0)
+    criteria = sample_criteria()
+    brake = build_run_brake(MemoryBlocker(), MemoryLog())
+    brake.start(limits=criteria.caps)
+    search.collect_cards(criteria.queries[0], brake)
+    assert max(sleeps) < MAX_READING_SECONDS
 
 
 def test_collect_types_keywords_excludes_then_peeks_company(tmp_path: Path) -> None:

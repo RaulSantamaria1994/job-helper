@@ -47,7 +47,6 @@ def build_daily_shortlist(
         scored = []
         remembered: list[OfferMemory] = []
         for offer in collected:
-            states.mark_state(offer.linkedin_id, OfferState.SEEN)
             breakdown = score_offer(offer, terms, loaded)
             entry = to_scored_offer(offer, breakdown)
             scored.append(entry)
@@ -66,6 +65,8 @@ def build_daily_shortlist(
             memory.remember_offer(record)
         shortlist = select_shortlist(tuple(scored), min_fit=loaded.caps.min_fit)
         brake.finish(result="completed")
+        for offer in collected:
+            states.mark_state(offer.linkedin_id, OfferState.SEEN)
         return shortlist
 
     return execute

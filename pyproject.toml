@@ -20,6 +20,8 @@ dependencies = [
 target-version = "py313"
 src = ["src", "tests"]
 line-length = 100
+# Herramientas instaladas por APM: no son código del proyecto.
+extend-exclude = [".agents", ".opencode", "apm_modules"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]

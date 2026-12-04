@@ -89,6 +89,15 @@ def is_heading(node: HtmlNode) -> bool:
     return node.attrs.get("role", "").casefold() == "heading"
 
 
+def heading_level(node: HtmlNode) -> int | None:
+    if node.tag in HEADING_TAGS:
+        return int(node.tag[1])
+    if is_heading(node):
+        level = node.attrs.get("aria-level", "")
+        return int(level) if level.isdigit() else 2
+    return None
+
+
 def href_of(node: HtmlNode) -> str | None:
     if node.tag != "a":
         return None

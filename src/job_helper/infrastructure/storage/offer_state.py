@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 from job_helper.domain.offer_state import OfferState
@@ -8,7 +9,7 @@ class SqliteOfferStateStore:
     def __init__(self, path: Path) -> None:
         self._path = path
         self._path.parent.mkdir(parents=True, exist_ok=True)
-        with self._connect() as connection:
+        with closing(self._connect()) as connection:
             connection.execute(
                 """CREATE TABLE IF NOT EXISTS offer_state (
                     linkedin_id TEXT PRIMARY KEY,
@@ -17,12 +18,12 @@ class SqliteOfferStateStore:
             )
 
     def load_known_ids(self) -> set[str]:
-        with self._connect() as connection:
+        with closing(self._connect()) as connection:
             rows = connection.execute("SELECT linkedin_id FROM offer_state").fetchall()
         return {row[0] for row in rows}
 
     def mark_state(self, linkedin_id: str, state: OfferState) -> None:
-        with self._connect() as connection:
+        with closing(self._connect()) as connection:
             connection.execute(
                 "INSERT OR REPLACE INTO offer_state(linkedin_id, state) VALUES (?, ?)",
                 (linkedin_id, state.value),

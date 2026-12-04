@@ -103,7 +103,7 @@ def weighted_total(breakdown: FitBreakdown, scoring: Scoring) -> int:
         + breakdown.trust * scoring.trust
         + breakdown.headcount * scoring.headcount
     )
-    return round(points / 100)
+    return _round_half_up(Fraction(points, 100))
 
 
 def _round_half_up(value: Fraction) -> int:
