@@ -37,6 +37,7 @@ _SINGLE_CURRENCY = re.compile(
     r"|(\d{1,3}(?:[.,]\d{3})+|\d{4,6})\s*(?:€|eur|euros)",
     re.I,
 )
+_MONTHLY_TERMS = ("/mes", "/month", "al mes", "por mes", "per month", "mensual", "monthly")
 
 
 def infer_offer_fields(offer: JobOffer) -> JobOffer:
@@ -88,20 +89,22 @@ def infer_pay(text: str) -> AnnualPay | None:
     lowered = normalize(text)
     ranged_k = _RANGE_K.search(lowered)
     if ranged_k:
+        factor = _period_factor(lowered, ranged_k)
         return AnnualPay(
-            minimum=int(ranged_k.group(1)) * 1000,
-            maximum=int(ranged_k.group(2)) * 1000,
+            minimum=int(ranged_k.group(1)) * 1000 * factor,
+            maximum=int(ranged_k.group(2)) * 1000 * factor,
         )
     ranged = _RANGE_CURRENCY.search(lowered)
     if ranged:
+        factor = _period_factor(lowered, ranged)
         minimum = _to_annual(ranged.group(1))
         maximum = _to_annual(ranged.group(2))
         if minimum is None or maximum is None:
             return None
-        return AnnualPay(minimum=minimum, maximum=maximum)
+        return AnnualPay(minimum=minimum * factor, maximum=maximum * factor)
     single_k = _SINGLE_K.search(lowered)
     if single_k:
-        amount = int(single_k.group(1)) * 1000
+        amount = int(single_k.group(1)) * 1000 * _period_factor(lowered, single_k)
         return AnnualPay(minimum=amount, maximum=amount)
     single = _SINGLE_CURRENCY.search(lowered)
     if single:
@@ -109,6 +112,7 @@ def infer_pay(text: str) -> AnnualPay | None:
         amount = _to_annual(raw)
         if amount is None:
             return None
+        amount *= _period_factor(lowered, single)
         return AnnualPay(minimum=amount, maximum=amount)
     return None
 
@@ -122,6 +126,13 @@ def infer_contract(text: str) -> str | None:
 
 def _any_term(text: str, terms: tuple[str, ...]) -> bool:
     return any(contains_term(text, term) for term in terms)
+
+
+def _period_factor(lowered: str, match: re.Match[str]) -> int:
+    before = lowered[max(0, match.start() - 20) : match.start()]
+    after = lowered[match.end() : match.end() + 25]
+    window = f"{before} {after}"
+    return 12 if any(term in window for term in _MONTHLY_TERMS) else 1
 
 
 def _to_annual(raw: str) -> int | None:

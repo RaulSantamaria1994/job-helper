@@ -1,3 +1,5 @@
+import pytest
+
 from job_helper.application.build_daily_shortlist import (
     BuildDailyShortlistCommand,
     build_daily_shortlist,
@@ -69,6 +71,12 @@ class MemorySink:
         self.offers.append(record)
 
 
+class FailingMemory(MemorySink):
+    def remember_offer(self, record: OfferMemory) -> None:
+        del record
+        raise RuntimeError("memoria no disponible")
+
+
 def _fit() -> JobOffer:
     return sample_offer(
         linkedin_id="1",
@@ -112,6 +120,21 @@ def test_shortlist_marks_seen_and_remembers_scored_offers() -> None:
     assert {record.linkedin_id for record in memory.offers} == {"1", "2"}
     assert "hiring_contact" not in memory.offers[0].__dataclass_fields__
     assert "Nuria Coll" not in (memory.offers[0].description or "")
+
+
+def test_seen_is_marked_only_after_memory_succeeds() -> None:
+    states = MemoryStates()
+    execute = build_daily_shortlist(
+        profile=FixedProfile(),
+        criteria=FixedCriteria(),
+        offers=FixedOffers((_fit(),)),
+        states=states,
+        memory=FailingMemory(),
+        new_brake=lambda: build_run_brake(MemoryBlocker(), MemoryLog()),
+    )
+    with pytest.raises(RuntimeError, match="memoria no disponible"):
+        execute(BuildDailyShortlistCommand())
+    assert states.marked == []
 
 
 def test_volume_budget_is_created_from_caps() -> None:
