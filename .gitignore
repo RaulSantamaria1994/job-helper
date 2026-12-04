@@ -1,0 +1,18 @@
+.env
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.import_linter_cache/
+
+# Ficheros reales de perfil y criterios
+profile.md
+criteria.yaml
+data/
+output/
+
+# Jupyter
+.ipynb_checkpoints/

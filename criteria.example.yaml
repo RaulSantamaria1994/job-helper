@@ -1,0 +1,92 @@
+queries:
+  - keywords: python fastapi
+    locations:
+      - Murcia
+      - Spain
+    work_modes:
+      - remote
+    posted: last_24h
+  - keywords: python backend
+    locations:
+      - Spain
+      - Europe
+    work_modes:
+      - remote
+      - hybrid
+    posted: last_24h
+
+languages_ok:
+  - spanish
+  - english
+
+hard_filters:
+  title:
+    - becario
+    - intern
+    - ninja
+    - rockstar
+    - unpaid
+  description:
+    - sin remuneración
+    - unpaid internship
+    - body shopping
+  techs:
+    - php
+    - wordpress
+    - magento
+    - salesforce
+    - sap
+  seniority:
+    - intern
+    - principal
+    - staff
+  employers:
+    - Cesionados Levante SL
+    - Talento Prestado SA
+  industries:
+    - igaming
+    - gambling
+    - crypto-casino
+  contracts:
+    - internship
+    - unpaid
+  required_language: []
+
+wants:
+  seniority: mid
+  locations:
+    - Murcia
+    - Spain
+    - Europe
+  work_mode: remote
+  salary:
+    minimum: 40000
+    desired: 52000
+  company_headcount:
+    - min: 15
+      max: 400
+  trust_cues:
+    - page_verified
+    - headcount_visible
+    - founding_year
+    - not_staffing_agency
+    - not_reposted
+
+scoring:
+  stack: 34
+  seniority: 16
+  work_mode: 18
+  salary: 10
+  trust: 14
+  headcount: 8
+
+caps:
+  searches: 2
+  offers_opened: 8
+  company_pages: 2
+  min_fit: 63
+
+rules:
+  missing_salary_is_neutral: true
+  missing_headcount_is_neutral: true
+  skip_company_page_if_signals_present: true
