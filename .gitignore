@@ -16,3 +16,6 @@ output/
 
 # Jupyter
 .ipynb_checkpoints/
+
+# APM dependencies
+apm_modules/
