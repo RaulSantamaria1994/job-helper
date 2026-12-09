@@ -11,7 +11,7 @@ from mem0 import Memory  # noqa: E402
 
 from job_helper.application.semantic_memory import OfferMemory  # noqa: E402
 
-DEFAULT_CHAT_MODEL = "opencode-go/hy4-flash"
+DEFAULT_CHAT_MODEL = "hy4-flash"
 DEFAULT_QDRANT_URL = "http://127.0.0.1:6334"
 EMBEDDING_MODEL = "text-embedding-3-small"
 EMBEDDING_DIMS = 1536
