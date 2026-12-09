@@ -59,3 +59,31 @@ def test_does_not_flag_company_or_terms_already_in_the_template() -> None:
     brief = brief_from(scored_offer())
     tailored = "Me interesa Almazara Norte. Python y FastAPI."
     assert terms_not_in_template(template="Python, FastAPI", tailored=tailored, offer=brief) == ()
+
+
+def test_sentence_initial_capitals_are_not_names() -> None:
+    brief = brief_from(
+        scored_offer(description="Model de negocio integrado. Buscamos gente con AWS.")
+    )
+    letter = "I admire its integrated model. I would learn AWS."
+    assert terms_not_in_template(template="Python", tailored=letter, offer=brief) == ("AWS",)
+
+
+def test_hyphenated_words_are_judged_by_part() -> None:
+    brief = brief_from(scored_offer(description="Productos AI-powered con Kubernetes-native."))
+    letter = "Your AI-powered products and Kubernetes-native stack."
+    assert terms_not_in_template(template="AI Engineer", tailored=letter, offer=brief) == (
+        "Kubernetes",
+    )
+
+
+def test_letter_may_name_the_role_but_not_add_skills() -> None:
+    brief = brief_from(
+        scored_offer(title="Ingeniero/a Python + AWS", description="Valoramos Terraform.")
+    )
+    letter = "Application for Python + AWS Engineer. I use Terraform."
+    flagged = terms_not_in_template(
+        template="Python", tailored=letter, offer=brief, ignore_title=True
+    )
+    assert flagged == ("Terraform",)
+    assert "AWS" in terms_not_in_template(template="Python", tailored=letter, offer=brief)
