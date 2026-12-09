@@ -23,6 +23,10 @@ REASONS: dict[str, ReasonSpec] = {
         kind=Kind.VALIDATION,
         message="Los pesos de la rúbrica no suman 100.",
     ),
+    "not_digits": ReasonSpec(
+        kind=Kind.VALIDATION,
+        message="El identificador de LinkedIn solo admite dígitos.",
+    ),
 }
 
 

@@ -11,6 +11,8 @@ __pycache__/
 # Ficheros reales de perfil y criterios
 profile.md
 criteria.yaml
+cv.md
+cover-letter.md
 data/
 output/
 
