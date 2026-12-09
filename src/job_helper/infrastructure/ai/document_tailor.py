@@ -1,4 +1,6 @@
 import re
+from collections.abc import Callable
+from datetime import date
 from typing import Any, Protocol
 
 from openai import OpenAI, OpenAIError
@@ -34,7 +36,8 @@ Adaptas una cover letter modelo a una oferta de empleo concreta.
 Conserva el tono, la estructura y la extensión aproximada del modelo. Sustituye los huecos \
 del modelo (empresa, puesto y similares) por los datos de la oferta. No pongas el nombre de \
 ninguna persona de la empresa: usa un saludo genérico si el modelo lleva uno.
-Los hechos sobre la persona candidata salen del CV adaptado.
+Si el modelo lleva un hueco de fecha, pon la fecha de hoy que se te da, en el idioma del modelo.
+Los hechos sobre la persona candidata salen de la carta modelo y del CV adaptado.
 
 {_SHARED_RULES}"""
 
@@ -45,9 +48,16 @@ class _ChatClient(Protocol):
 
 
 class OpenCodeDocumentTailor:
-    def __init__(self, client: _ChatClient, *, model: str) -> None:
+    def __init__(
+        self,
+        client: _ChatClient,
+        *,
+        model: str,
+        today: Callable[[], date] = date.today,
+    ) -> None:
         self._client = client
         self._model = model
+        self._today = today
 
     def tailor_cv(self, template: str, offer: OfferBrief) -> str:
         user = f"<cv_modelo>\n{template}\n</cv_modelo>\n\n{_offer_block(offer)}"
@@ -55,6 +65,7 @@ class OpenCodeDocumentTailor:
 
     def tailor_cover_letter(self, template: str, *, cv: str, offer: OfferBrief) -> str:
         user = (
+            f"Fecha de hoy: {self._today().isoformat()}\n\n"
             f"<carta_modelo>\n{template}\n</carta_modelo>\n\n"
             f"<cv_adaptado>\n{cv}\n</cv_adaptado>\n\n{_offer_block(offer)}"
         )

@@ -54,7 +54,9 @@ def build_application_documents(
             review = terms_not_in_template(template=cv_model, tailored=cv, offer=brief)
             review += tuple(
                 term
-                for term in terms_not_in_template(template=cv, tailored=letter, offer=brief)
+                for term in terms_not_in_template(
+                    template=f"{cv}\n{letter_model}", tailored=letter, offer=brief
+                )
                 if term not in review
             )
             results.append(

@@ -1,3 +1,4 @@
+from datetime import date
 from types import SimpleNamespace
 from typing import Any
 
@@ -59,12 +60,16 @@ def test_cv_request_sends_template_and_offer_as_data() -> None:
 
 def test_cover_letter_request_uses_the_tailored_cv() -> None:
     client = FakeChat(reply="Hola, equipo de Almazara Norte.")
-    result = OpenCodeDocumentTailor(client, model="m").tailor_cover_letter(
+    tailor = OpenCodeDocumentTailor(client, model="m", today=lambda: date(2026, 12, 9))
+    result = tailor.tailor_cover_letter(
         "Hola, equipo de {empresa}.", cv="# CV adaptado", offer=OFFER
     )
     assert result == "Hola, equipo de Almazara Norte."
     user = client.requests[0]["messages"][1]["content"]
     assert "<carta_modelo>" in user and "<cv_adaptado>\n# CV adaptado\n</cv_adaptado>" in user
+    assert user.startswith("Fecha de hoy: 2026-12-09")
+    system = client.requests[0]["messages"][0]["content"]
+    assert "de la carta modelo y del CV adaptado" in system
 
 
 def test_strips_a_markdown_fence_around_the_reply() -> None:

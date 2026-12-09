@@ -112,3 +112,18 @@ def test_unexpected_errors_are_not_swallowed() -> None:
     shortlist = Shortlist(offers=(scored_offer("1"),))
     with pytest.raises(RuntimeError):
         _service(tailor=BrokenTailor())(BuildApplicationDocumentsCommand(shortlist=shortlist))
+
+
+def test_letter_terms_already_in_the_letter_model_are_not_flagged() -> None:
+    class LetterTailor(EchoTailor):
+        def tailor_cv(self, template, offer):
+            return template
+
+        def tailor_cover_letter(self, template, *, cv, offer):
+            return "Me interesa Python y Docker."
+
+    shortlist = Shortlist(offers=(scored_offer("1", description="Python, Docker y Kafka."),))
+    result = _service(
+        tailor=LetterTailor(), letter=FixedTemplate("Trabajo con Docker en {empresa}.")
+    )(BuildApplicationDocumentsCommand(shortlist=shortlist))
+    assert result[0].terms_to_review == ()
