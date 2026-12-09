@@ -2,6 +2,7 @@ import re
 from collections.abc import Callable
 from datetime import date
 from typing import Any, Protocol
+from uuid import uuid4
 
 from openai import OpenAI, OpenAIError
 
@@ -11,6 +12,8 @@ from job_helper.infrastructure.ai.semantic_memory import MemorySettings
 
 REQUEST_TIMEOUT_SECONDS = 120.0
 MAX_RETRIES = 2
+USER_AGENT = "job-helper/0.1"
+SESSION_HEADER = "x-opencode-session"
 _FENCE = re.compile(r"^```[a-zA-Z]*\s*\n(.*?)\n```\s*$", re.DOTALL)
 
 _SHARED_RULES = """\
@@ -107,10 +110,15 @@ def _strip_fence(text: str) -> str:
     return match.group(1).strip() if match else stripped
 
 
-def build_opencode_client(settings: MemorySettings) -> OpenAI:
+def build_opencode_client(settings: MemorySettings, *, session_id: str | None = None) -> OpenAI:
+    # OpenCode Go enruta el chat por sesión: una sesión estable por ejecución.
     return OpenAI(
         api_key=settings.api_key,
         base_url=settings.base_url,
         timeout=REQUEST_TIMEOUT_SECONDS,
         max_retries=MAX_RETRIES,
+        default_headers={
+            SESSION_HEADER: session_id or f"job-helper-{uuid4()}",
+            "User-Agent": USER_AGENT,
+        },
     )

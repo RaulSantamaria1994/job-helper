@@ -11,6 +11,8 @@ from job_helper.domain.application_documents import OfferBrief
 from job_helper.infrastructure.ai.document_tailor import (
     MAX_RETRIES,
     REQUEST_TIMEOUT_SECONDS,
+    SESSION_HEADER,
+    USER_AGENT,
     OpenCodeDocumentTailor,
     build_opencode_client,
 )
@@ -102,3 +104,13 @@ def test_client_uses_opencode_settings() -> None:
     assert str(client.base_url).startswith("https://api.opencode.test/v1")
     assert client.timeout == REQUEST_TIMEOUT_SECONDS
     assert client.max_retries == MAX_RETRIES
+
+
+def test_client_sends_a_stable_session_and_its_own_user_agent() -> None:
+    settings = MemorySettings(base_url="https://api.opencode.test/v1", api_key=FAKE_KEY)
+    client = build_opencode_client(settings, session_id="sesion-fija")
+    assert client.default_headers[SESSION_HEADER] == "sesion-fija"
+    assert client.default_headers["User-Agent"] == USER_AGENT
+    first = build_opencode_client(settings).default_headers[SESSION_HEADER]
+    second = build_opencode_client(settings).default_headers[SESSION_HEADER]
+    assert first.startswith("job-helper-") and first != second
