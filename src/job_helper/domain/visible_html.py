@@ -19,8 +19,9 @@ class HtmlNode:
 
 
 class TreeBuilder(HTMLParser):
-    def __init__(self) -> None:
+    def __init__(self, *, keep_aria_hidden: bool = False) -> None:
         super().__init__(convert_charrefs=True)
+        self._keep_aria_hidden = keep_aria_hidden
         self.root = HtmlNode("document", {})
         self._stack = [self.root]
         self._skip_depth = 0
@@ -30,7 +31,7 @@ class TreeBuilder(HTMLParser):
             self._skip_depth += 1
             return
         mapping = {key: (value or "") for key, value in attrs}
-        if tag in SKIP_TAGS or _is_hidden(mapping):
+        if tag in SKIP_TAGS or _is_hidden(mapping, keep_aria_hidden=self._keep_aria_hidden):
             self._skip_depth = 1
             return
         node = HtmlNode(tag, mapping)
@@ -55,8 +56,8 @@ class TreeBuilder(HTMLParser):
             self._stack[-1].append(data)
 
 
-def parse_tree(html: str) -> HtmlNode:
-    builder = TreeBuilder()
+def parse_tree(html: str, *, keep_aria_hidden: bool = False) -> HtmlNode:
+    builder = TreeBuilder(keep_aria_hidden=keep_aria_hidden)
     builder.feed(html)
     builder.close()
     return builder.root
@@ -105,10 +106,10 @@ def href_of(node: HtmlNode) -> str | None:
     return href or None
 
 
-def _is_hidden(attrs: dict[str, str]) -> bool:
+def _is_hidden(attrs: dict[str, str], *, keep_aria_hidden: bool = False) -> bool:
     if "hidden" in attrs:
         return True
-    if attrs.get("aria-hidden", "").casefold() == "true":
+    if not keep_aria_hidden and attrs.get("aria-hidden", "").casefold() == "true":
         return True
     if attrs.get("type", "").casefold() == "hidden":
         return True

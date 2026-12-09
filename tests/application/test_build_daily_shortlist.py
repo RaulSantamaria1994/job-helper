@@ -141,3 +141,25 @@ def test_volume_budget_is_created_from_caps() -> None:
     budget = volume_budget(sample_criteria().caps)
     assert budget.max_searches == 2
     assert budget.max_offers_opened == 8
+
+
+class CountingOffers(FixedOffers):
+    def collect_offers(self, queries, *, criteria, seen_ids, brake, budget):
+        del queries, criteria, seen_ids, brake
+        counted = budget.record_cards_seen(7).record_offer_opened().record_offer_opened()
+        return self.collected, counted
+
+
+def test_shortlist_reports_what_the_run_saw() -> None:
+    execute = build_daily_shortlist(
+        profile=FixedProfile(),
+        criteria=FixedCriteria(),
+        offers=CountingOffers((_fit(),)),
+        states=MemoryStates(),
+        memory=MemorySink(),
+        new_brake=lambda: build_run_brake(MemoryBlocker(), MemoryLog()),
+    )
+    result = execute(BuildDailyShortlistCommand())
+    assert result.cards_seen == 7
+    assert result.offers_opened == 2
+    assert result.offers_evaluated == 1

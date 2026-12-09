@@ -36,7 +36,7 @@ def build_daily_shortlist(
         brake.start(limits=loaded.caps)
         budget = volume_budget(loaded.caps)
         seen = states.load_known_ids()
-        collected, _budget = offers.collect_offers(
+        collected, used = offers.collect_offers(
             loaded.queries,
             criteria=loaded,
             seen_ids=seen,
@@ -63,7 +63,13 @@ def build_daily_shortlist(
         memory.remember_profile(profile_text)
         for record in remembered:
             memory.remember_offer(record)
-        shortlist = select_shortlist(tuple(scored), min_fit=loaded.caps.min_fit)
+        shortlist = select_shortlist(tuple(scored), min_fit=loaded.caps.min_fit).model_copy(
+            update={
+                "cards_seen": used.cards_seen,
+                "offers_opened": used.offers_opened,
+                "offers_evaluated": len(scored),
+            }
+        )
         brake.finish(result="completed")
         for offer in collected:
             states.mark_state(offer.linkedin_id, OfferState.SEEN)

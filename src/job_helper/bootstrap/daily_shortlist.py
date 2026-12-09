@@ -1,3 +1,5 @@
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 from urllib.request import urlopen
@@ -63,6 +65,31 @@ def run_daily_shortlist(
     data_dir: Path,
     cdp_url: str = DEFAULT_CDP_URL,
     memory: MemorySettings | None = None,
+) -> Shortlist:
+    arguments = dict(
+        profile_path=profile_path,
+        criteria_path=criteria_path,
+        data_dir=data_dir,
+        cdp_url=cdp_url,
+        memory=memory,
+    )
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return _run_daily_shortlist(**arguments)
+    # Jupyter ejecuta las celdas dentro de un bucle asyncio y la API síncrona de
+    # Playwright no arranca ahí: la ejecución entera va a un hilo sin bucle.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        return pool.submit(_run_daily_shortlist, **arguments).result()
+
+
+def _run_daily_shortlist(
+    *,
+    profile_path: Path,
+    criteria_path: Path,
+    data_dir: Path,
+    cdp_url: str,
+    memory: MemorySettings | None,
 ) -> Shortlist:
     memory_settings = memory or MemorySettings.from_env()
     session = ChromeSession(cdp_url)

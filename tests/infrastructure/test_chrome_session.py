@@ -69,3 +69,35 @@ def test_connect_asks_for_manual_login() -> None:
     except BrowserSessionError as error:
         assert error.hint is not None
         assert "mano" in error.hint
+
+
+def test_connect_reports_playwright_start_failure_without_blaming_chrome() -> None:
+    def broken_factory():
+        raise RuntimeError("Sync API inside the asyncio loop")
+
+    session = ChromeSession(playwright_factory=broken_factory)
+    try:
+        session.connect()
+        raise AssertionError("expected BrowserSessionError")
+    except BrowserSessionError as error:
+        assert "Playwright" in str(error)
+        assert "asyncio loop" in str(error)
+        assert "Chrome escuchando" not in str(error)
+
+
+class RefusingPlaywright(FakePlaywright):
+    def connect_over_cdp(self, url: str):
+        raise RuntimeError(f"connect ECONNREFUSED {url}")
+
+
+def test_connect_reports_cdp_failure_with_cause_and_stops_playwright() -> None:
+    playwright = RefusingPlaywright(FakeBrowser(FakeContext(("li_at",), False)))
+    session = ChromeSession("http://127.0.0.1:9222", playwright_factory=lambda: playwright)
+    try:
+        session.connect()
+        raise AssertionError("expected BrowserSessionError")
+    except BrowserSessionError as error:
+        assert "http://127.0.0.1:9222" in str(error)
+        assert "ECONNREFUSED" in str(error)
+        assert error.hint is not None and "remote-debugging-port" in error.hint
+    assert playwright.stopped

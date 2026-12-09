@@ -59,3 +59,14 @@ def test_company_page_reads_visible_signals() -> None:
     assert page.headcount is not None
     assert page.headcount.minimum == 120
     assert page.trust.founding_year == 2012
+
+
+def test_detail_reads_acerca_del_empleo_section() -> None:
+    html = (FIXTURES / "offer_detail_semantic.html").read_text(encoding="utf-8")
+    detail = extract_offer_detail(html)
+    assert detail.description is not None
+    assert "FastAPI" in detail.description
+    assert "Desplegar modelos" in detail.description
+    assert "En Duero Datos buscamos una persona" in detail.description
+    assert "Persona Ficticia" not in detail.description
+    assert "empleos similares" not in detail.description
