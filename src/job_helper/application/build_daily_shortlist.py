@@ -8,7 +8,7 @@ from job_helper.application.profile_source import ProfileSource
 from job_helper.application.run_brake import RunBrake
 from job_helper.application.semantic_memory import OfferMemory, SemanticMemory
 from job_helper.domain.fit_score import score_offer
-from job_helper.domain.offer_state import OfferState
+from job_helper.domain.offer_state import OfferState, TrackedOffer
 from job_helper.domain.profile_terms import parse_profile_terms
 from job_helper.domain.shortlist import Shortlist, select_shortlist, to_scored_offer
 from job_helper.domain.volume_budget import volume_budget
@@ -71,8 +71,21 @@ def build_daily_shortlist(
             }
         )
         brake.finish(result="completed")
-        for offer in collected:
-            states.mark_state(offer.linkedin_id, OfferState.SEEN)
+        if scored:
+            states.promote_new_to_seen()
+        for entry in scored:
+            states.save_offer(
+                TrackedOffer(
+                    linkedin_id=entry.linkedin_id,
+                    state=OfferState.NEW,
+                    title=entry.title,
+                    company=entry.company,
+                    url=entry.url,
+                    location=entry.location,
+                    description=entry.description,
+                    fit_score=entry.breakdown.total,
+                )
+            )
         return shortlist
 
     return execute

@@ -66,7 +66,10 @@ Funciones fábrica. Cada caso de uso recibe los puertos y devuelve la función q
 | `job_helper` | puntuar | Seis subnotas deterministas y un total ponderado |
 | `job_helper` | recordar | Guardar el perfil y las ofertas puntuadas en la memoria semántica |
 | `job_helper` | preseleccionar | Lista diaria de hasta cinco ofertas |
-| `job_helper` | adaptar documentos | CV y cover letter de cada oferta de la shortlist, a partir de los modelos |
+| `job_helper` | listar ofertas | Agrupar las ofertas guardadas en nuevas, vistas y rechazadas |
+| `job_helper` | marcar estado | Pasar ofertas elegidas a vistas, rechazadas o nuevas |
+| `job_helper` | adaptar CV | Adaptar el CV modelo para los IDs de oferta elegidos |
+| `job_helper` | adaptar cover letter | Adaptar la cover letter modelo para los IDs de oferta elegidos |
 | `job_helper` | señalar términos | Nombres de la oferta que el documento adaptado añade y el modelo no tiene |
 | `job_helper` | frenar ejecución | Parar ante una señal de riesgo |
 

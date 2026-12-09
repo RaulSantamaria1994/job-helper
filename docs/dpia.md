@@ -4,7 +4,7 @@ Documento orientativo. No certifica cumplimiento del RGPD.
 
 ## Tratamiento
 
-job-helper lee ofertas públicas de LinkedIn en el navegador de la persona usuaria, filtra y puntúa en local, y muestra una lista corta. La puntuación es determinista y corre en código, en el mismo ordenador. La memoria semántica guarda el perfil y las ofertas puntuadas en Qdrant local; para embeddings y chat envía título, descripción y perfil a OpenCode. Para cada oferta de la shortlist, envía a OpenCode el CV modelo, la cover letter modelo y el título, empresa, ubicación y descripción de la oferta, y guarda en local el CV y la carta adaptados.
+job-helper lee ofertas públicas de LinkedIn en el navegador de la persona usuaria, filtra y puntúa en local, y muestra una lista corta. La puntuación es determinista y corre en código, en el mismo ordenador. La memoria semántica guarda el perfil y las ofertas puntuadas en Qdrant local; para embeddings y chat envía título, descripción y perfil a OpenCode. La persona elige por separado en el notebook para qué ofertas adapta el CV y para cuáles adapta la cover letter; para cada oferta elegida envía a OpenCode la plantilla correspondiente, el CV de referencia si toca, y el título, empresa, ubicación y descripción de la oferta, y guarda en local el documento adaptado.
 
 ## Interesados
 
@@ -14,7 +14,7 @@ job-helper lee ofertas públicas de LinkedIn en el navegador de la persona usuar
 ## Datos
 
 - Perfil en markdown y criterios en YAML, en el disco local, fuera de git.
-- Identificador de LinkedIn de ofertas ya vistas.
+- Identificador de LinkedIn, estado (nueva, vista o rechazada) y resumen público de las ofertas puntuadas (sin contacto de contratación), en `data/offer-state.sqlite`.
 - Nombre y cargo del equipo de contratación, solo en memoria durante la ejecución.
 - Texto del perfil, título y descripción de ofertas puntuadas, enviado a OpenCode para la memoria semántica. El contacto de contratación no forma parte de ese envío.
 - CV y cover letter modelo en markdown, en el disco local, fuera de git. Incluyen datos de contacto, historial laboral y formación de la persona usuaria. Se envían a OpenCode junto con título, empresa, ubicación y descripción de cada oferta de la shortlist.

@@ -12,27 +12,40 @@ from job_helper.infrastructure.storage.application_documents import (
 from job_helper.infrastructure.storage.template import FileTemplateSource, TemplateLoadError
 
 
-def test_store_writes_both_documents_in_the_offer_folder(tmp_path: Path) -> None:
+def test_store_writes_and_reads_cv_and_cover_letter_independently(tmp_path: Path) -> None:
     store = FileApplicationStore(tmp_path / "applications")
     assert isinstance(store, ApplicationStore)
-    location = store.save("4401", cv="# CV\n", cover_letter="Hola.")
+    assert not store.has_cv("4401")
+    assert not store.has_cover_letter("4401")
+    assert store.load_cv("4401") is None
+
+    cv_location = store.save_cv("4401", "# CV\n")
     folder = tmp_path / "applications" / "4401"
-    assert location == str(folder)
-    assert (folder / CV_FILE).read_text(encoding="utf-8") == "# CV\n"
+    assert cv_location == str(folder / CV_FILE)
+    assert store.has_cv("4401")
+    assert not store.has_cover_letter("4401")
+    assert store.load_cv("4401") == "# CV"
+
+    letter_location = store.save_cover_letter("4401", "Hola.")
+    assert letter_location == str(folder / COVER_LETTER_FILE)
+    assert store.has_cover_letter("4401")
     assert (folder / COVER_LETTER_FILE).read_text(encoding="utf-8") == "Hola.\n"
 
 
 def test_store_overwrites_a_previous_run(tmp_path: Path) -> None:
     store = FileApplicationStore(tmp_path)
-    store.save("4401", cv="viejo", cover_letter="viejo")
-    store.save("4401", cv="nuevo", cover_letter="nuevo")
+    store.save_cv("4401", "viejo")
+    store.save_cv("4401", "nuevo")
     assert (tmp_path / "4401" / CV_FILE).read_text(encoding="utf-8") == "nuevo\n"
 
 
 @pytest.mark.parametrize("unsafe", ["../4401", "..", "44/01", ""])
 def test_store_refuses_paths_outside_its_folder(tmp_path: Path, unsafe: str) -> None:
+    store = FileApplicationStore(tmp_path / "applications")
     with pytest.raises(ApplicationStoreError):
-        FileApplicationStore(tmp_path / "applications").save(unsafe, cv="x", cover_letter="x")
+        store.save_cv(unsafe, "x")
+    with pytest.raises(ApplicationStoreError):
+        store.save_cover_letter(unsafe, "x")
     assert not (tmp_path / "applications").exists()
 
 

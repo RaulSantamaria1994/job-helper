@@ -12,7 +12,7 @@ No hay aplicación web ni servicio en la nube. El producto es el paquete Python 
 4. Si el detalle de la oferta no trae señales de empresa ni tamaño, visita la página de empresa (como máximo dos al día) y solo usa lo visible allí.
 5. El código puntúa seis criterios cuyos pesos suman 100. Si no hay cinco por encima del umbral, lista menos.
 6. Recuerda el perfil y las ofertas puntuadas en Mem0 (vectores en Qdrant local; embeddings y chat en OpenCode). El contacto de contratación no se guarda.
-7. En una celda aparte, adapta `cv.md` y `cover-letter.md` a cada oferta de la lista con el chat de OpenCode. El modelo solo reordena y reformula lo que ya está en tu CV: no inventa experiencia, cifras ni tecnologías. Los documentos quedan en `data/applications/<id de LinkedIn>/`. La celda avisa de los nombres de la oferta que aparecen en el documento y no en tu modelo. Revisa siempre antes de enviar.
+7. En el notebook puedes listar las ofertas guardadas por estado (nuevas, ya vistas y rechazadas), marcar cuáles ya has visto o rechazas, y elegir en dos celdas separadas para qué ofertas quieres adaptar `cv.md` y para cuáles quieres adaptar `cover-letter.md` con el chat de OpenCode. El modelo solo reordena y reformula lo que ya está en tu CV: no inventa experiencia, cifras ni tecnologías. Los documentos quedan en `data/applications/<id de LinkedIn>/`. Cada celda avisa de los nombres de la oferta que aparecen en el documento y no en tu modelo. Revisa siempre antes de enviar.
 
 ## Arranque local
 
@@ -63,7 +63,7 @@ uv run lint-imports
 
 ## Datos locales
 
-`data/` queda fuera de git. Ahí viven el estado de ofertas ya vistas (`offer-state.sqlite`), el log de ejecuciones (`runs.jsonl`), el historial de Mem0, los vectores de Qdrant, los documentos adaptados (`applications/`) y el fichero de bloqueo (`run-block`) si LinkedIn muestra un CAPTCHA, actividad inusual o una sesión cerrada. El desbloqueo es manual: borra `data/run-block`.
+`data/` queda fuera de git. Ahí viven el estado y resumen de las ofertas (`offer-state.sqlite`: nuevas, vistas y rechazadas, sin contacto de contratación), el log de ejecuciones (`runs.jsonl`), el historial de Mem0, los vectores de Qdrant, los documentos adaptados (`applications/`) y el fichero de bloqueo (`run-block`) si LinkedIn muestra un CAPTCHA, actividad inusual o una sesión cerrada. El desbloqueo es manual: borra `data/run-block`.
 
 El contacto de contratación que LinkedIn muestra en el detalle de una oferta solo vive en memoria durante la ejecución. No se escribe en disco.
 
