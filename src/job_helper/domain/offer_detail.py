@@ -13,7 +13,9 @@ from job_helper.domain.visible_html import (
     walk,
 )
 
-DESCRIPTION_HEADINGS = frozenset({"descripcion", "about the job", "job description"})
+DESCRIPTION_HEADINGS = frozenset(
+    {"descripcion", "acerca del empleo", "about the job", "job description"}
+)
 HIRING_HEADINGS = frozenset({"conoce al equipo de contratacion", "meet the hiring team"})
 
 
@@ -99,19 +101,29 @@ def _section_between(
             ),
             None,
         )
+        # El texto se recoge en orden de documento: las negritas y enlaces en línea
+        # quedan en su sitio dentro de la frase.
+        root = nodes[0]
+        inside_heading = {id(node) for node in walk(heading)}
         capturing = False
         parts: list[str] = []
-        for node in nodes:
-            if node is heading:
+        for item, parent in _document_order(root):
+            if item is heading:
                 capturing = True
                 continue
-            if stop is not None and node is stop:
+            if stop is not None and item is stop:
                 break
-            if not capturing:
-                continue
-            for child in node.children:
-                if isinstance(child, str):
-                    parts.append(child)
+            if capturing and isinstance(item, str) and id(parent) not in inside_heading:
+                parts.append(item)
         text = " ".join(" ".join(parts).split())
         return text or None
     return None
+
+
+def _document_order(node: HtmlNode):
+    yield node, node.parent
+    for child in node.children:
+        if isinstance(child, str):
+            yield child, node
+        else:
+            yield from _document_order(child)

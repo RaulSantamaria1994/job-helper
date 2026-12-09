@@ -45,7 +45,7 @@ Abre Chrome con depuración local y tu sesión de LinkedIn. En Windows, cierra C
 Inicia sesión en LinkedIn a mano en esa ventana. Luego abre el notebook:
 
 ```bash
-uv run jupyter notebook notebooks/daily.ipynb
+uv run --env-file .env jupyter notebook notebooks/daily.ipynb
 ```
 
 ## Comandos

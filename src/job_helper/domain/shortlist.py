@@ -17,6 +17,9 @@ class ScoredOffer(DomainModel):
 
 class Shortlist(DomainModel):
     offers: tuple[ScoredOffer, ...]
+    cards_seen: int = 0
+    offers_opened: int = 0
+    offers_evaluated: int = 0
 
 
 def to_scored_offer(offer: JobOffer, breakdown: FitBreakdown) -> ScoredOffer:
