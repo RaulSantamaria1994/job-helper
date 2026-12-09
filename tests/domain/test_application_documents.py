@@ -3,9 +3,12 @@ import pytest
 from job_helper.domain.application_documents import (
     OfferBrief,
     brief_from,
+    has_offer_detail,
+    normalize_offer_ids,
     terms_not_in_template,
 )
 from job_helper.domain.fit_score import FitBreakdown
+from job_helper.domain.offer_state import OfferState, TrackedOffer, sort_tracked_offers
 from job_helper.domain.shortlist import ScoredOffer
 from job_helper.shared.errors import DomainError
 
@@ -87,3 +90,25 @@ def test_letter_may_name_the_role_but_not_add_skills() -> None:
     )
     assert flagged == ("Terraform",)
     assert "AWS" in terms_not_in_template(template="Python", tailored=letter, offer=brief)
+
+
+def test_normalize_offer_ids_deduplicates_and_strips() -> None:
+    assert normalize_offer_ids([" 4401 ", 4402, "", "4401", True, "  "]) == ("4401", "4402")
+
+
+def test_tracked_offer_detail_and_sorting() -> None:
+    legacy = TrackedOffer(linkedin_id="10", state=OfferState.SEEN)
+    low = TrackedOffer(
+        linkedin_id="20", state=OfferState.NEW, title="Dev", company="B", fit_score=50
+    )
+    high = TrackedOffer(
+        linkedin_id="30", state=OfferState.NEW, title="Senior", company="A", fit_score=82
+    )
+    assert not has_offer_detail(legacy)
+    assert has_offer_detail(high)
+    assert brief_from(high).company == "A"
+    assert [item.linkedin_id for item in sort_tracked_offers((legacy, low, high))] == [
+        "30",
+        "20",
+        "10",
+    ]

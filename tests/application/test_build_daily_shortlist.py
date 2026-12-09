@@ -8,7 +8,7 @@ from job_helper.application.run_brake import build_run_brake
 from job_helper.application.semantic_memory import OfferMemory
 from job_helper.domain.headcount import HeadcountRange
 from job_helper.domain.job_offer import JobOffer
-from job_helper.domain.offer_state import OfferState
+from job_helper.domain.offer_state import OfferState, TrackedOffer
 from job_helper.domain.pay import AnnualPay
 from job_helper.domain.seniority import Seniority
 from job_helper.domain.trust import VisibleTrust
@@ -39,15 +39,34 @@ class FixedCriteria:
 
 class MemoryStates:
     def __init__(self) -> None:
-        self.ids: set[str] = set()
+        self.offers: dict[str, TrackedOffer] = {}
         self.marked: list[tuple[str, OfferState]] = []
 
     def load_known_ids(self) -> set[str]:
-        return set(self.ids)
+        return set(self.offers)
 
     def mark_state(self, linkedin_id: str, state: OfferState) -> None:
-        self.ids.add(linkedin_id)
+        previous = self.offers.get(linkedin_id)
+        if previous is None:
+            self.offers[linkedin_id] = TrackedOffer(linkedin_id=linkedin_id, state=state)
+        else:
+            self.offers[linkedin_id] = previous.model_copy(update={"state": state})
         self.marked.append((linkedin_id, state))
+
+    def save_offer(self, offer: TrackedOffer) -> None:
+        self.offers[offer.linkedin_id] = offer
+        self.marked.append((offer.linkedin_id, offer.state))
+
+    def get_offer(self, linkedin_id: str) -> TrackedOffer | None:
+        return self.offers.get(linkedin_id)
+
+    def list_offers(self) -> tuple[TrackedOffer, ...]:
+        return tuple(self.offers.values())
+
+    def promote_new_to_seen(self) -> None:
+        for linkedin_id, offer in list(self.offers.items()):
+            if offer.state is OfferState.NEW:
+                self.offers[linkedin_id] = offer.model_copy(update={"state": OfferState.SEEN})
 
 
 class FixedOffers:
@@ -115,11 +134,32 @@ def test_shortlist_marks_seen_and_remembers_scored_offers() -> None:
     result = execute(BuildDailyShortlistCommand())
     assert [item.linkedin_id for item in result.offers] == ["1"]
     assert {item[0] for item in states.marked} == {"1", "2"}
+    assert states.offers["1"].state is OfferState.NEW
+    assert states.offers["2"].state is OfferState.NEW
+    assert "hiring_contact" not in TrackedOffer.model_fields
     assert log.entries[0].result == "completed"
     assert memory.profiles == [_PROFILE]
     assert {record.linkedin_id for record in memory.offers} == {"1", "2"}
     assert "hiring_contact" not in memory.offers[0].__dataclass_fields__
     assert "Nuria Coll" not in (memory.offers[0].description or "")
+
+
+def test_new_run_promotes_previous_new_offers_to_seen_and_keeps_rejected() -> None:
+    states = MemoryStates()
+    states.save_offer(TrackedOffer(linkedin_id="10", state=OfferState.NEW, title="Anterior"))
+    states.save_offer(TrackedOffer(linkedin_id="11", state=OfferState.REJECTED, title="Descartada"))
+    execute = build_daily_shortlist(
+        profile=FixedProfile(),
+        criteria=FixedCriteria(),
+        offers=FixedOffers((_fit(),)),
+        states=states,
+        memory=MemorySink(),
+        new_brake=lambda: build_run_brake(MemoryBlocker(), MemoryLog()),
+    )
+    execute(BuildDailyShortlistCommand())
+    assert states.offers["10"].state is OfferState.SEEN
+    assert states.offers["11"].state is OfferState.REJECTED
+    assert states.offers["1"].state is OfferState.NEW
 
 
 def test_seen_is_marked_only_after_memory_succeeds() -> None:

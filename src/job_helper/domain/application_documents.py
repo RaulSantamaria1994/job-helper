@@ -1,6 +1,8 @@
 import re
+from collections.abc import Sequence
 
 from job_helper.domain.model import DomainModel
+from job_helper.domain.offer_state import TrackedOffer
 from job_helper.domain.shortlist import ScoredOffer
 from job_helper.domain.text_match import contains_term
 from job_helper.shared.errors import fail
@@ -19,13 +21,38 @@ class OfferBrief(DomainModel):
     description: str | None = None
 
 
-def brief_from(offer: ScoredOffer) -> OfferBrief:
+def normalize_offer_ids(offer_ids: Sequence[str | int]) -> tuple[str, ...]:
+    """Normaliza una lista de IDs elegidos eliminando huecos y duplicados."""
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for raw in offer_ids:
+        if isinstance(raw, bool):
+            continue
+        cleaned = str(raw).strip()
+        if not cleaned or cleaned in seen:
+            continue
+        seen.add(cleaned)
+        ordered.append(cleaned)
+    return tuple(ordered)
+
+
+def is_valid_linkedin_id(linkedin_id: str) -> bool:
+    return bool(_DIGITS.fullmatch(linkedin_id))
+
+
+def has_offer_detail(offer: ScoredOffer | TrackedOffer) -> bool:
+    if isinstance(offer, ScoredOffer):
+        return True
+    return bool(offer.title and offer.company)
+
+
+def brief_from(offer: ScoredOffer | TrackedOffer) -> OfferBrief:
     if not _DIGITS.fullmatch(offer.linkedin_id):
         fail("offer_brief.linkedin_id", "not_digits")
     return OfferBrief(
         linkedin_id=offer.linkedin_id,
-        title=offer.title,
-        company=offer.company,
+        title=offer.title or "",
+        company=offer.company or "",
         location=offer.location,
         description=offer.description,
     )
