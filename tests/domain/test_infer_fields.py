@@ -39,6 +39,17 @@ def test_infer_does_not_overwrite_known_fields() -> None:
     assert offer.contract_type == "indefinido"
 
 
+def test_monthly_pay_is_annualized() -> None:
+    single = infer_offer_fields(
+        sample_offer(title="Backend", description="Salario de 3.000 €/mes brutos.")
+    )
+    ranged = infer_offer_fields(
+        sample_offer(title="Backend", description="Remuneración de 3.000 - 4.000 € al mes.")
+    )
+    assert single.pay == AnnualPay(minimum=36000, maximum=36000)
+    assert ranged.pay == AnnualPay(minimum=36000, maximum=48000)
+
+
 def test_apply_detail_infers_from_visible_html() -> None:
     html = (FIXTURES / "offer_detail_fields.html").read_text(encoding="utf-8")
     offer = apply_detail(

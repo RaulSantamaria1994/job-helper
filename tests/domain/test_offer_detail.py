@@ -22,6 +22,24 @@ def test_detail_uses_headings_not_css() -> None:
     assert detail.headcount.minimum == 80
 
 
+def test_description_keeps_its_subheadings() -> None:
+    html = """
+    <body>
+      <h2>Descripción</h2>
+      <p>Trabajarás con Python.</p>
+      <h3>Requisitos</h3>
+      <p>Experiencia con FastAPI.</p>
+      <h2>Conoce al equipo de contratación</h2>
+      <p>Nuria Coll, People Partner</p>
+    </body>
+    """
+    detail = extract_offer_detail(html)
+    assert detail.description is not None
+    assert "Python" in detail.description
+    assert "FastAPI" in detail.description
+    assert "Nuria Coll" not in detail.description
+
+
 def test_empty_signals_trigger_company_peek() -> None:
     html = (FIXTURES / "offer_detail_empty_signals.html").read_text(encoding="utf-8")
     detail = extract_offer_detail(html)

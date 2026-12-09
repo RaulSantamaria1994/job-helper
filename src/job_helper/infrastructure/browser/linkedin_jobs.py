@@ -57,6 +57,9 @@ class LinkedInJobSearch:
         self._scroll_steps = scroll_steps
         self._scroll_pixels = scroll_pixels
 
+    def _visible_text(self) -> str:
+        return self._page.locator("body").inner_text()
+
     def collect_cards(self, query: Query, brake: RunBrake) -> tuple[JobOffer, ...]:
         self._page.goto(JOBS_HOME, wait_until="load")
         brake.observe(url=self._page.url, title=self._page.title())
@@ -73,15 +76,15 @@ class LinkedInJobSearch:
         for _ in range(self._scroll_steps):
             self._page.evaluate(f"window.scrollBy(0, {self._scroll_pixels})")
             self._sleep(between_steps_delay())
+        self._sleep(reading_delay(self._visible_text()))
         html = self._page.content()
-        self._sleep(reading_delay(html))
         return extract_job_cards(html)
 
     def open_offer(self, card: JobOffer, brake: RunBrake) -> JobOffer:
         self._page.goto(card.url, wait_until="load")
         brake.observe(url=self._page.url, title=self._page.title())
+        self._sleep(reading_delay(self._visible_text()))
         html = self._page.content()
-        self._sleep(reading_delay(html))
         return apply_detail(card, extract_offer_detail(html))
 
     def open_company_page(self, offer: JobOffer, brake: RunBrake) -> JobOffer:
@@ -89,8 +92,8 @@ class LinkedInJobSearch:
             return offer
         self._page.goto(offer.company_url, wait_until="load")
         brake.observe(url=self._page.url, title=self._page.title())
+        self._sleep(reading_delay(self._visible_text()))
         html = self._page.content()
-        self._sleep(reading_delay(html))
         return apply_company_page(offer, extract_company_page(html))
 
     def collect_offers(

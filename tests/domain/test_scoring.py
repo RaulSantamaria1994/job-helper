@@ -82,6 +82,12 @@ def test_weighted_total_uses_invented_weights() -> None:
     assert weighted_total(breakdown, sample_criteria().scoring) == 100
 
 
+def test_weighted_total_rounds_halves_up() -> None:
+    scoring = Scoring(stack=50, seniority=1, work_mode=49, salary=0, trust=0, headcount=0)
+    breakdown = _raw(stack=100, seniority=50, work_mode=0, salary=0, trust=0, headcount=0)
+    assert weighted_total(breakdown, scoring) == 51
+
+
 def test_shortlist_keeps_at_most_five_above_threshold() -> None:
     offers = tuple(
         ScoredOffer(

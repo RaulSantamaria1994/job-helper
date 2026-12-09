@@ -1,6 +1,7 @@
 import random
 
 from job_helper.domain.human_pacer import (
+    MAX_READING_SECONDS,
     between_steps_delay,
     reading_delay,
     startup_delay,
@@ -35,6 +36,10 @@ def test_recording_search_hits_limit() -> None:
     budget = budget.record_search().record_search()
     assert budget.search_limit_reached()
     assert not budget.offer_limit_reached()
+
+
+def test_reading_delay_has_an_upper_limit() -> None:
+    assert reading_delay("a" * 100_000, random.Random(1)) == MAX_READING_SECONDS
 
 
 def test_pacer_and_keystroke_are_deterministic_with_seed() -> None:

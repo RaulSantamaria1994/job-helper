@@ -6,6 +6,7 @@ from job_helper.domain.text_match import normalize
 from job_helper.domain.trust import VisibleTrust
 from job_helper.domain.visible_html import (
     HtmlNode,
+    heading_level,
     is_heading,
     parse_tree,
     visible_text,
@@ -87,7 +88,17 @@ def _section_between(
     for index, heading in enumerate(headings):
         if normalize(visible_text(heading)) not in names:
             continue
-        stop = headings[index + 1] if index + 1 < len(headings) else None
+        # Los subtítulos más profundos forman parte de la sección; solo la corta
+        # el siguiente encabezado del mismo nivel o de uno superior.
+        level = heading_level(heading) or 2
+        stop = next(
+            (
+                candidate
+                for candidate in headings[index + 1 :]
+                if (heading_level(candidate) or 2) <= level
+            ),
+            None,
+        )
         capturing = False
         parts: list[str] = []
         for node in nodes:
