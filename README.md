@@ -1,6 +1,6 @@
 # job-helper
 
-Ayuda personal y local para la búsqueda de empleo. Cada día produce una lista corta (como mucho cinco) de ofertas de LinkedIn que encajan con el perfil de quien la ejecuta. La puntuación es determinista, en código. La memoria semántica usa OpenCode.
+Ayuda personal y local para la búsqueda de empleo. Cada día produce una lista corta (como mucho cinco) de ofertas de LinkedIn que encajan con el perfil de quien la ejecuta. La puntuación es determinista, en código. Para cada oferta de la lista adapta tu CV y tu cover letter modelo. La memoria semántica y la adaptación de documentos usan OpenCode.
 
 No hay aplicación web ni servicio en la nube. El producto es el paquete Python `job_helper`: lógica encapsulada que viaja con el repositorio a otro ordenador o a otro agente. El notebook de Jupyter solo valida la entrada, llama al caso de uso y muestra el resultado.
 
@@ -12,6 +12,7 @@ No hay aplicación web ni servicio en la nube. El producto es el paquete Python 
 4. Si el detalle de la oferta no trae señales de empresa ni tamaño, visita la página de empresa (como máximo dos al día) y solo usa lo visible allí.
 5. El código puntúa seis criterios cuyos pesos suman 100. Si no hay cinco por encima del umbral, lista menos.
 6. Recuerda el perfil y las ofertas puntuadas en Mem0 (vectores en Qdrant local; embeddings y chat en OpenCode). El contacto de contratación no se guarda.
+7. En una celda aparte, adapta `cv.md` y `cover-letter.md` a cada oferta de la lista con el chat de OpenCode. El modelo solo reordena y reformula lo que ya está en tu CV: no inventa experiencia, cifras ni tecnologías. Los documentos quedan en `data/applications/<id de LinkedIn>/`. La celda avisa de los nombres de la oferta que aparecen en el documento y no en tu modelo. Revisa siempre antes de enviar.
 
 ## Arranque local
 
@@ -20,6 +21,8 @@ Copia las plantillas y rellénalas con tus datos. Los ficheros reales no se sube
 ```bash
 cp profile.example.md profile.md
 cp criteria.example.yaml criteria.yaml
+cp cv.example.md cv.md
+cp cover-letter.example.md cover-letter.md
 ```
 
 Instala dependencias con uv (Python 3.13):
@@ -60,7 +63,7 @@ uv run lint-imports
 
 ## Datos locales
 
-`data/` queda fuera de git. Ahí viven el estado de ofertas ya vistas (`offer-state.sqlite`), el log de ejecuciones (`runs.jsonl`), el historial de Mem0, los vectores de Qdrant y el fichero de bloqueo (`run-block`) si LinkedIn muestra un CAPTCHA, actividad inusual o una sesión cerrada. El desbloqueo es manual: borra `data/run-block`.
+`data/` queda fuera de git. Ahí viven el estado de ofertas ya vistas (`offer-state.sqlite`), el log de ejecuciones (`runs.jsonl`), el historial de Mem0, los vectores de Qdrant, los documentos adaptados (`applications/`) y el fichero de bloqueo (`run-block`) si LinkedIn muestra un CAPTCHA, actividad inusual o una sesión cerrada. El desbloqueo es manual: borra `data/run-block`.
 
 El contacto de contratación que LinkedIn muestra en el detalle de una oferta solo vive en memoria durante la ejecución. No se escribe en disco.
 
@@ -79,5 +82,5 @@ El detalle de una oferta de LinkedIn puede nombrar a las personas de su equipo d
 
 - uv y Python 3.13
 - Docker, para Qdrant
-- Cuenta de OpenCode, para la memoria semántica
+- Cuenta de OpenCode, para la memoria semántica y la adaptación de documentos
 - Google Chrome, abierto por la persona con `--remote-debugging-port`

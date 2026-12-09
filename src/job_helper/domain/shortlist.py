@@ -12,6 +12,7 @@ class ScoredOffer(DomainModel):
     url: str
     location: str | None
     breakdown: FitBreakdown
+    description: str | None = None
     trust_labels: tuple[str, ...]
 
 
@@ -30,6 +31,7 @@ def to_scored_offer(offer: JobOffer, breakdown: FitBreakdown) -> ScoredOffer:
         url=offer.url,
         location=offer.location,
         breakdown=breakdown,
+        description=offer.description,
         trust_labels=offer.trust.labels(),
     )
 
