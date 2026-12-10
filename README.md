@@ -63,7 +63,7 @@ uv run lint-imports
 
 ## Datos locales
 
-`data/` queda fuera de git. Ahí viven el estado y resumen de las ofertas (`offer-state.sqlite`: nuevas, vistas y rechazadas, sin contacto de contratación), el log de ejecuciones (`runs.jsonl`), el historial de Mem0, los vectores de Qdrant, los documentos adaptados (`applications/`) y el fichero de bloqueo (`run-block`) si LinkedIn muestra un CAPTCHA, actividad inusual o una sesión cerrada. El desbloqueo es manual: borra `data/run-block`.
+`data/` queda fuera de git. Ahí viven el estado y resumen de las ofertas (`offer-state.sqlite`: nuevas, vistas y rechazadas, sin contacto de contratación), el log de ejecuciones (`runs.jsonl`), el historial de Mem0, los documentos adaptados (`applications/`) y el fichero de bloqueo (`run-block`) si LinkedIn muestra un CAPTCHA, actividad inusual o una sesión cerrada. Los vectores de Qdrant viven en el volumen Docker local `mem0-qdrant`. El desbloqueo es manual: borra `data/run-block`.
 
 El contacto de contratación que LinkedIn muestra en el detalle de una oferta solo vive en memoria durante la ejecución. No se escribe en disco.
 
