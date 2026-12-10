@@ -6,9 +6,12 @@ Objetivo, alcance y principios: [docs/CONSTITUTION.md](docs/CONSTITUTION.md).
 
 ## Documentos
 
-- [README.md](README.md): qué es, requisitos, comandos y uso local.
+- [README.md](README.md): qué es, requisitos, comandos, uso local y vídeos de demostración.
+- [CONTRIBUTING.md](CONTRIBUTING.md): ramas, issues, commits, PR y exclusiones locales de git.
 - [docs/CONSTITUTION.md](docs/CONSTITUTION.md): objetivo, alcance, principios y datos personales.
+- [docs/INTENDED-PURPOSE.md](docs/INTENDED-PURPOSE.md): finalidad prevista, usos fuera de ella y límites conocidos.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): capas, módulos, fronteras, errores y verificación.
+- [docs/EVALUATION.md](docs/EVALUATION.md): evaluación automática y manual, y criterio de regresión.
 - [docs/ai-act.md](docs/ai-act.md): clasificación orientativa del AI Act.
 - [docs/dpia.md](docs/dpia.md): evaluación de impacto en protección de datos.
 - [docs/security.md](docs/security.md): modelo de amenazas.
