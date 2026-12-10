@@ -8,7 +8,7 @@ from job_helper.application.profile_source import ProfileSource
 from job_helper.application.run_brake import RunBrake
 from job_helper.application.semantic_memory import OfferMemory, SemanticMemory
 from job_helper.domain.fit_score import score_offer
-from job_helper.domain.offer_state import OfferState
+from job_helper.domain.offer_state import OfferState, TrackedOffer
 from job_helper.domain.profile_terms import parse_profile_terms
 from job_helper.domain.shortlist import Shortlist, select_shortlist, to_scored_offer
 from job_helper.domain.volume_budget import volume_budget
@@ -36,7 +36,7 @@ def build_daily_shortlist(
         brake.start(limits=loaded.caps)
         budget = volume_budget(loaded.caps)
         seen = states.load_known_ids()
-        collected, _budget = offers.collect_offers(
+        collected, used = offers.collect_offers(
             loaded.queries,
             criteria=loaded,
             seen_ids=seen,
@@ -63,10 +63,29 @@ def build_daily_shortlist(
         memory.remember_profile(profile_text)
         for record in remembered:
             memory.remember_offer(record)
-        shortlist = select_shortlist(tuple(scored), min_fit=loaded.caps.min_fit)
+        shortlist = select_shortlist(tuple(scored), min_fit=loaded.caps.min_fit).model_copy(
+            update={
+                "cards_seen": used.cards_seen,
+                "offers_opened": used.offers_opened,
+                "offers_evaluated": len(scored),
+            }
+        )
         brake.finish(result="completed")
-        for offer in collected:
-            states.mark_state(offer.linkedin_id, OfferState.SEEN)
+        if scored:
+            states.promote_new_to_seen()
+        for entry in scored:
+            states.save_offer(
+                TrackedOffer(
+                    linkedin_id=entry.linkedin_id,
+                    state=OfferState.NEW,
+                    title=entry.title,
+                    company=entry.company,
+                    url=entry.url,
+                    location=entry.location,
+                    description=entry.description,
+                    fit_score=entry.breakdown.total,
+                )
+            )
         return shortlist
 
     return execute

@@ -22,10 +22,17 @@ class ChromeSession:
     def connect(self) -> None:
         try:
             self._playwright = self._playwright_factory()
-            self._browser = self._playwright.chromium.connect_over_cdp(self._cdp_url)
         except Exception as error:
             raise BrowserSessionError(
-                "No hay un Chrome escuchando en el puerto de depuración.",
+                f"No se pudo arrancar Playwright: {_first_line(error)}",
+                cause=error,
+            ) from error
+        try:
+            self._browser = self._playwright.chromium.connect_over_cdp(self._cdp_url)
+        except Exception as error:
+            self.close()
+            raise BrowserSessionError(
+                f"No se pudo conectar con Chrome en {self._cdp_url}: {_first_line(error)}",
                 hint=(
                     "Abre Chrome con --remote-debugging-port=9222 "
                     "e inicia sesión en LinkedIn a mano."
@@ -65,6 +72,11 @@ class ChromeSession:
                 playwright.stop()
             except Exception:
                 pass
+
+
+def _first_line(error: BaseException) -> str:
+    text = str(error).strip()
+    return text.splitlines()[0] if text else type(error).__name__
 
 
 def _default_playwright():

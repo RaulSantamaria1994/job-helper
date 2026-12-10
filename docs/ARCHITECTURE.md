@@ -16,7 +16,7 @@ job-helper es un paquete Python (`src/job_helper/`) gestionado con uv. La interf
 | Platform | Sin carpeta | Se crea `src/job_helper/platform/` si hace falta. |
 | Raíz de composición | `src/job_helper/bootstrap/` | Único sitio donde se crean las dependencias concretas. |
 | Pruebas | `tests/` | Árbol paralelo a las capas. Fixtures HTML ficticios en `tests/fixtures/`. |
-| Plantillas locales | `profile.example.md`, `criteria.example.yaml` | Raíz del repositorio. `profile.md` y `criteria.yaml` no se versionan. |
+| Plantillas locales | `profile.example.md`, `criteria.example.yaml`, `cv.example.md`, `cover-letter.example.md` | Raíz del repositorio. `profile.md`, `criteria.yaml`, `cv.md` y `cover-letter.md` no se versionan. |
 
 ## Módulos
 
@@ -30,7 +30,7 @@ Los modelos del dominio heredan `DomainModel` (`frozen=True`, `extra="forbid"`).
 | Ruta impuesta | Rol | Restricción |
 | --- | --- | --- |
 | `notebooks/*.ipynb` | Presentación | Celdas delgadas. |
-| `src/job_helper/infrastructure/ai/` | Infraestructura | Mem0 solo se importa aquí. |
+| `src/job_helper/infrastructure/ai/` | Infraestructura | Mem0 y el SDK de OpenAI solo se importan aquí. |
 | `src/job_helper/infrastructure/browser/` | Infraestructura | Playwright solo se importa aquí, y solo para `connect_over_cdp`. |
 | `src/job_helper/infrastructure/storage/` | Infraestructura | PyYAML solo se importa aquí. |
 
@@ -66,6 +66,11 @@ Funciones fábrica. Cada caso de uso recibe los puertos y devuelve la función q
 | `job_helper` | puntuar | Seis subnotas deterministas y un total ponderado |
 | `job_helper` | recordar | Guardar el perfil y las ofertas puntuadas en la memoria semántica |
 | `job_helper` | preseleccionar | Lista diaria de hasta cinco ofertas |
+| `job_helper` | listar ofertas | Agrupar las ofertas guardadas en nuevas, vistas y rechazadas |
+| `job_helper` | marcar estado | Pasar ofertas elegidas a vistas, rechazadas o nuevas |
+| `job_helper` | adaptar CV | Adaptar el CV modelo para los IDs de oferta elegidos |
+| `job_helper` | adaptar cover letter | Adaptar la cover letter modelo para los IDs de oferta elegidos |
+| `job_helper` | señalar términos | Nombres de la oferta que el documento adaptado añade y el modelo no tiene |
 | `job_helper` | frenar ejecución | Parar ante una señal de riesgo |
 
 ## Errores de dominio
@@ -75,7 +80,9 @@ Funciones fábrica. Cada caso de uso recibe los puertos y devuelve la función q
 - `kind` además de VALIDATION, NOT_FOUND y CONFLICT: ninguno.
 - Qué se hace fuera del dominio: el notebook muestra el mensaje; un error técnico se muestra sin secretos.
 
-`REASONS` contiene `weights_sum`. Errores técnicos (`CriteriaLoadError`, `ProfileLoadError`, `BrowserSessionError`, `MemorySettingsError`, `SemanticMemoryError`) viven junto al adaptador o al puerto y no entran en el catálogo.
+`REASONS` contiene `weights_sum` y `not_digits`. Errores técnicos (`CriteriaLoadError`, `ProfileLoadError`, `TemplateLoadError`, `BrowserSessionError`, `MemorySettingsError`, `SemanticMemoryError`, `DocumentTailoringError`, `ApplicationStoreError`) viven junto al adaptador o al puerto y no entran en el catálogo.
+
+`DocumentTailoringError` y `ApplicationStoreError` se declaran en el puerto de aplicación: el caso de uso los recoge por oferta y sigue con la siguiente.
 
 `RunBlockedError` y `RiskDetectedError` son de aplicación.
 
@@ -101,3 +108,4 @@ Linter: Ruff. Tests: pytest. Sin integración continua: las fronteras se comprue
 | 2026-12-04 | R-PAR-01 | `human_pacer` y `keystroke` aceptan un `Random` inyectable; por defecto el del módulo. | Los tests fijan la semilla. |
 | 2026-12-04 | R-PRE-04 | El notebook no importa infraestructura: `bootstrap.run_daily_shortlist` abre y cierra Chrome. | Presentación delgada. |
 | 2026-12-04 | R-AGT-08 | Mem0 y el SDK de OpenAI solo en `infrastructure/ai/`. | El dominio no depende del proveedor de memoria. |
+| 2026-12-09 | R-AGT-07 | El chat de OpenCode adapta CV y cover letter en `infrastructure/ai/document_tailor.py`; la puntuación sigue en dominio. | Reescribir texto necesita un modelo; decidir el encaje, no. |

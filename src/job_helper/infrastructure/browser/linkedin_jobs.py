@@ -2,6 +2,7 @@ import re
 from collections.abc import Callable
 from typing import Any
 
+from job_helper.application.browser_session import BrowserSessionError
 from job_helper.application.run_brake import RunBrake
 from job_helper.domain.company_page import extract_company_page
 from job_helper.domain.company_peek import CompanyPeek
@@ -28,6 +29,20 @@ from job_helper.domain.work_mode import WorkMode
 from job_helper.infrastructure.browser.sleep import sleep as real_sleep
 
 JOBS_HOME = "https://www.linkedin.com/jobs/search/"
+# Buscador nuevo: un solo cuadro en lenguaje natural ("Describe el empleo que te gustaría").
+SEMANTIC_SEARCH_SELECTORS = (
+    "input[data-testid='typeahead-input']",
+    "input[componentkey='semanticSearchBox']",
+)
+WORK_MODE_WORDS = {
+    WorkMode.HYBRID: "híbrido",
+    WorkMode.REMOTE: "en remoto",
+    WorkMode.ONSITE: "presencial",
+}
+POSTED_WORDS = {
+    PostedWindow.LAST_24H: "publicado en las últimas 24 horas",
+    PostedWindow.LAST_WEEK: "publicado en la última semana",
+}
 KEYWORD_SELECTORS = (
     "input[aria-label*='title' i]",
     "input[aria-label*='cargo' i]",
@@ -42,6 +57,18 @@ LOCATION_SELECTORS = (
     "input[placeholder*='City' i]",
     "input[placeholder*='Ciudad' i]",
 )
+
+
+def describe_query(query: Query) -> str:
+    parts = [query.keywords]
+    if query.locations:
+        parts[0] += " en " + " o ".join(query.locations)
+    modes = [WORK_MODE_WORDS[mode] for mode in query.work_modes if mode in WORK_MODE_WORDS]
+    if modes:
+        parts.append(" o ".join(modes))
+    if query.posted in POSTED_WORDS:
+        parts.append(POSTED_WORDS[query.posted])
+    return ", ".join(parts)
 
 
 class LinkedInJobSearch:
@@ -64,14 +91,22 @@ class LinkedInJobSearch:
         self._page.goto(JOBS_HOME, wait_until="load")
         brake.observe(url=self._page.url, title=self._page.title())
         self._sleep(startup_delay())
-        keywords = query.keywords
-        location = " ".join(query.locations)
-        self._type_into(KEYWORD_SELECTORS, keywords)
-        if location:
-            self._type_into(LOCATION_SELECTORS, location)
-        self._page.keyboard.press("Enter")
-        self._sleep(between_steps_delay())
-        self._apply_search_filters(query)
+        if self._type_into(SEMANTIC_SEARCH_SELECTORS, describe_query(query)):
+            # Ubicación, modalidad y fecha ya van en el texto: no hay filtros que pulsar.
+            self._page.keyboard.press("Enter")
+            self._sleep(between_steps_delay())
+        elif self._type_into(KEYWORD_SELECTORS, query.keywords):
+            location = " ".join(query.locations)
+            if location:
+                self._type_into(LOCATION_SELECTORS, location)
+            self._page.keyboard.press("Enter")
+            self._sleep(between_steps_delay())
+            self._apply_search_filters(query)
+        else:
+            raise BrowserSessionError(
+                "No encuentro el cuadro de búsqueda de empleos de LinkedIn.",
+                hint="LinkedIn ha podido cambiar la página; revisa los selectores.",
+            )
         self._sleep(between_steps_delay())
         for _ in range(self._scroll_steps):
             self._page.evaluate(f"window.scrollBy(0, {self._scroll_pixels})")
@@ -111,7 +146,7 @@ class LinkedInJobSearch:
             if budget.search_limit_reached():
                 break
             cards = self.collect_cards(query, brake)
-            budget = budget.record_search()
+            budget = budget.record_search().record_cards_seen(len(cards))
             fresh = deduplicate_offers(cards, seen_ids)
             for card in fresh:
                 if budget.offer_limit_reached():
@@ -130,7 +165,7 @@ class LinkedInJobSearch:
                 kept.append(opened)
         return tuple(kept), budget
 
-    def _type_into(self, selectors: tuple[str, ...], text: str) -> None:
+    def _type_into(self, selectors: tuple[str, ...], text: str) -> bool:
         locator = None
         for selector in selectors:
             candidate = self._page.locator(selector)
@@ -138,13 +173,14 @@ class LinkedInJobSearch:
                 locator = candidate.first
                 break
         if locator is None:
-            return
+            return False
         locator.click()
         self._page.keyboard.press("Control+a")
         self._page.keyboard.press("Backspace")
         for char, delay in zip(text, keystroke_delays(text), strict=True):
             self._page.keyboard.type(char)
             self._sleep(delay)
+        return True
 
     def _apply_search_filters(self, query: Query) -> None:
         if WorkMode.REMOTE in query.work_modes:
