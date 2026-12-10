@@ -11,7 +11,7 @@
 - Puerto Qdrant `127.0.0.1:6334`.
 - Clave de OpenCode en `.env`.
 - Identificadores de ofertas vistas.
-- Vectores e historial de Mem0 en `data/`.
+- Historial de Mem0 en `data/` y vectores en el volumen Docker local `mem0-qdrant`.
 
 ## Amenazas y respuestas
 
