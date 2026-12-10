@@ -34,7 +34,7 @@ uv sync
 Levanta Qdrant para la memoria, solo en `127.0.0.1:6334`:
 
 ```bash
-docker compose -f .mem0/docker-compose.yml up -d
+docker compose up -d
 ```
 
 Copia `.env.example` a `.env` y rellena `OPENCODE_BASE_URL` y `OPENCODE_API_KEY`.
@@ -51,6 +51,28 @@ Inicia sesión en LinkedIn a mano en esa ventana. Luego abre el notebook:
 uv run --env-file .env jupyter notebook notebooks/daily.ipynb
 ```
 
+## Uso diario
+
+En `notebooks/daily.ipynb`, ejecuta las celdas en orden:
+
+1. Lanza la búsqueda del día. La celda muestra la lista corta con las seis subpuntuaciones y la frase de por qué.
+2. Lista las ofertas guardadas por estado y marca cuáles ya has visto o rechazas.
+3. Elige las ofertas para las que quieres un CV adaptado y, en la celda siguiente, las que quieres con cover letter.
+4. Lee los documentos en `data/applications/<id de LinkedIn>/` y revisa los términos que señala la celda antes de enviar nada.
+
+Si LinkedIn muestra un CAPTCHA o cierra la sesión, la ejecución se para y crea `data/run-block`. Resuelve el problema en Chrome y borra ese fichero para volver a ejecutar.
+
+## Vídeos de demostración
+
+| Vídeo | Qué enseña | Enlace |
+|---|---|---|
+| Arranque local | Plantillas, `uv sync`, Qdrant y Chrome con depuración local | Pendiente |
+| Lista corta diaria | Búsqueda, exclusiones, puntuación y lista corta en el notebook | Pendiente |
+| Estados de ofertas | Listar por estado y marcar vistas o rechazadas | Pendiente |
+| CV y cover letter adaptados | Elegir ofertas, generar documentos y revisar el aviso de términos | Pendiente |
+
+Para añadir un vídeo, súbelo arrastrándolo a un comentario de una issue o PR de GitHub y pega aquí el enlace que genera. Graba con datos inventados: no deben verse tu perfil real, tu CV ni nombres de equipos de contratación.
+
 ## Comandos
 
 ```bash
@@ -60,6 +82,16 @@ uv run ruff check
 uv run ruff format --check
 uv run lint-imports
 ```
+
+## Documentación
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): flujo de ramas, issues, PR y exclusiones locales de git.
+- [docs/CONSTITUTION.md](docs/CONSTITUTION.md): objetivo, alcance y principios.
+- [docs/INTENDED-PURPOSE.md](docs/INTENDED-PURPOSE.md): para qué sirve y qué queda fuera.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): capas y fronteras.
+- [docs/EVALUATION.md](docs/EVALUATION.md): cómo se comprueba que funciona.
+- [docs/system-card.md](docs/system-card.md): ficha del sistema.
+- [docs/ai-act.md](docs/ai-act.md), [docs/dpia.md](docs/dpia.md) y [docs/security.md](docs/security.md): AI Act, protección de datos y amenazas.
 
 ## Datos locales
 

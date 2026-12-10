@@ -1,3 +1,4 @@
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,13 +41,26 @@ def test_example_criteria_has_own_keys_and_weights() -> None:
     assert "min_fit: 63" in text
 
 
-def test_real_profile_and_criteria_are_gitignored() -> None:
-    ignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
-    assert "profile.md" in ignore
-    assert "criteria.yaml" in ignore
-    assert "cv.md" in ignore
-    assert "cover-letter.md" in ignore
-    assert "data/" in ignore
+_PERSONAL_PATHS = (".env", "profile.md", "criteria.yaml", "cv.md", "cover-letter.md", "data/")
+
+
+def test_contributing_lists_the_local_exclusions_for_personal_files() -> None:
+    guide = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+    block = guide.split("```gitignore", 1)[1].split("```", 1)[0]
+    lines = {line.strip() for line in block.splitlines()}
+    for path in _PERSONAL_PATHS:
+        assert path in lines
+
+
+def test_real_personal_files_are_not_tracked() -> None:
+    tracked = subprocess.run(
+        ["git", "ls-files", "--", *_PERSONAL_PATHS],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    assert tracked == ""
 
 
 def test_example_cv_and_cover_letter_use_the_invented_person() -> None:
