@@ -1,0 +1,20 @@
+# Qdrant local para la memoria semántica. Solo escucha en este ordenador.
+#   docker compose up -d
+#   docker compose down
+#
+# `name: mem0` fija el nombre del proyecto, así el volumen sigue siendo
+# `mem0_mem0-qdrant` aunque el fichero cambie de carpeta.
+
+name: mem0
+
+services:
+  mem0-qdrant:
+    image: qdrant/qdrant:v1.15.5
+    ports:
+      - "127.0.0.1:6334:6333"
+    volumes:
+      - mem0-qdrant:/qdrant/storage
+    restart: unless-stopped
+
+volumes:
+  mem0-qdrant:
